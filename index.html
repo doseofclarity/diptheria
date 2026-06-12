@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diphtheria - Comprehensive Lecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+        
+        /* Active Recall Blur Effect */
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 4px;
+            padding: 0 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.3s, color 0.3s;
+            text-shadow: none;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover, .recall-mode .reveal-text.revealed {
+            background-color: #fde047; /* Yellow highlight on reveal */
+            color: #1e293b;
+            box-shadow: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(109, 40, 217, 0.8); }
+
+        /* Flip Cards */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .group:hover .group-hover\:rotate-y-180 { transform: rotateY(180deg); }
+
+        .content-section { animation: fadeIn 0.4s ease-in-out; }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        diph: {
+                            light: '#ede9fe', /* Violet-100 */
+                            DEFAULT: '#8b5cf6', /* Violet-500 */
+                            dark: '#5b21b6', /* Violet-900 */
+                            accent: '#06b6d4', /* Cyan-500 */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-diph-dark text-white p-4 flex justify-between items-center shadow-md z-20 shrink-0">
+        <h1 class="font-bold text-lg"><i class="fa-solid fa-lungs-virus mr-2 text-diph-accent"></i> Diphtheria</h1>
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-72 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-diph-dark to-diph text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-check-double text-diph-accent mr-2"></i> Dose of Clarity</h1>
+            <p class="text-sm text-violet-200 mt-1 font-medium">Communicable Diseases</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-diph-light text-diph-dark border-r-4 border-diph-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Overview</button></li>
+                <li><button onclick="showSection('etiology')" id="btn-etiology" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-microscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Etiology & Transmission</button></li>
+                <li><button onclick="showSection('manifestations')" id="btn-manifestations" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-head-side-cough w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Clinical Manifestations</button></li>
+                <li><button onclick="showSection('prevention')" id="btn-prevention" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-shield-virus w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prevention & Immunity</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Complications</button></li>
+                <li><button onclick="showSection('summary')" id="btn-summary" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-bolt w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Summary & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-trophy w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final Exam (50 Items)</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        
+        <!-- Floating Active Recall Toggle -->
+        <div class="fixed top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-diph-accent mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-diph-accent"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-5xl mx-auto pb-32">
+
+            <!-- HOME -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-diph-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none">
+                        <i class="fa-solid fa-bacteria text-[20rem]"></i>
+                    </div>
+                    
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-diph-accent mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-lungs-virus text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-violet-200 mb-2 uppercase tracking-widest">Communicable Diseases Review</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">
+                            Diphtheria <br/>
+                            <span class="text-2xl md:text-3xl text-diph-accent">The "Gray Death" of the Airways</span>
+                        </h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">"Master the pseudomembrane and the 4 A's of care."</p>
+                        </div>
+                        <br/>
+                        <button onclick="unlockFirstSection()" class="bg-diph-accent hover:bg-cyan-400 text-slate-900 font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Lecture <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="etiology" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 flex items-center border-b-2 border-diph pb-3">
+                        <i class="fa-solid fa-microscope text-diph mr-4"></i> Etiology & Transmission
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-violet-50 rounded-xl p-5 border border-violet-200 shadow-sm">
+                            <h3 class="font-black text-xl text-violet-900 mb-2">Causative Agent</h3>
+                            <p class="text-lg text-violet-800 font-medium mb-3">
+                                <span class="reveal-text font-black text-violet-950">Corynebacterium diphtheriae</span> <br>
+                                <span class="text-sm italic text-violet-700">(Klebs-Loeffler bacillus)</span>
+                            </p>
+                            <div class="bg-white p-3 rounded-lg shadow-sm border border-violet-100 text-sm text-slate-700">
+                                <strong>Mnemonic:</strong> "Coryne = <span class="reveal-text font-bold text-diph-dark">Club shaped</span>". The bacteria appear club-shaped under the microscope. Remember "D" for Diphtheria = "D" for Corynebacterium diphtheriae.
+                            </div>
+                        </div>
+
+                        <div class="bg-cyan-50 rounded-xl p-5 border border-cyan-200 shadow-sm">
+                            <h3 class="font-black text-xl text-cyan-900 mb-2">Source of Infection</h3>
+                            <p class="text-base text-cyan-800 font-medium mb-2">
+                                Discharges and secretions from mucous surfaces of the <span class="reveal-text font-bold text-cyan-950">Nose, Nasopharynx, and Skin lesions</span>.
+                            </p>
+                            <div class="bg-white p-3 rounded-lg shadow-sm border border-cyan-100 text-sm text-slate-700">
+                                <strong>Mnemonic:</strong> "<span class="reveal-text font-bold text-diph-accent">Nose, Neck, and Skin</span>"
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-slate-50 rounded-xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-6 items-center">
+                            <div class="flex-1">
+                                <h3 class="font-black text-xl text-slate-800 mb-2">Mode of Transmission</h3>
+                                <p class="text-base text-slate-700 mb-2">
+                                    Spread through direct contact with a patient/carrier, contact with soiled articles (<span class="reveal-text font-bold">fomites</span>), or even contaminated <span class="reveal-text font-bold">milk</span>.
+                                </p>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl shadow-md border-l-4 border-diph-accent shrink-0">
+                                <strong class="text-slate-800 block mb-1">Mnemonic: <span class="text-diph-accent text-2xl tracking-widest font-black ml-2">MAD</span></strong>
+                                <ul class="text-sm font-bold text-slate-600">
+                                    <li><span class="text-diph-accent text-lg">M</span> - <span class="reveal-text">Milk</span> (contaminated)</li>
+                                    <li><span class="text-diph-accent text-lg">A</span> - <span class="reveal-text">Articles</span> (fomites)</li>
+                                    <li><span class="text-diph-accent text-lg">D</span> - <span class="reveal-text">Direct contact</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-slate-800 text-white rounded-xl p-5 shadow-md">
+                                <h4 class="font-bold text-violet-300 text-sm uppercase tracking-wider mb-2">Incubation Period</h4>
+                                <span class="text-2xl font-black"><span class="reveal-text">2 to 5 days</span></span>
+                                <p class="text-xs text-slate-400 mt-1">("Two to Five")</p>
+                            </div>
+                            <div class="bg-slate-800 text-white rounded-xl p-5 shadow-md border border-red-500/30">
+                                <h4 class="font-bold text-red-400 text-sm uppercase tracking-wider mb-2">Communicability</h4>
+                                <span class="text-2xl font-black"><span class="reveal-text">2 to 4 weeks</span> max</span>
+                                <p class="text-xs text-slate-400 mt-1">(Carriers can be infectious for weeks)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="openQuiz('etiology')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-diph-accent"></i> Take Active Recall Quiz</button>
+                </div>
+            </section>
+
+            <section id="manifestations" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 flex items-center border-b-2 border-diph pb-3">
+                        <i class="fa-solid fa-head-side-cough text-diph mr-4"></i> Clinical Manifestations
+                    </h2>
+
+                    <div class="bg-slate-100 rounded-xl p-6 border-l-8 border-slate-500 shadow-sm mb-8">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h3 class="font-black text-3xl text-slate-800 mb-2">The Hallmark Sign</h3>
+                                <p class="text-xl text-slate-700 font-medium leading-relaxed">
+                                    An acute febrile infection marked by a patch or patches of <span class="reveal-text font-black text-slate-900 bg-white px-2 py-1 rounded shadow-sm">grayish membrane (pseudomembrane)</span> on the tonsils, throat, nose, or larynx.
+                                </p>
+                            </div>
+                            <i class="fa-solid fa-ghost text-5xl text-slate-400 opacity-50 hidden md:block"></i>
+                        </div>
+                        <div class="mt-4 bg-white p-3 rounded border border-slate-200 text-sm text-slate-600 font-bold flex items-center">
+                            <i class="fa-solid fa-lightbulb text-amber-500 text-lg mr-3"></i> 
+                            Mnemonic: "Gray Membrane" – Think the "Gray Ghost" of diphtheria. The membrane is strongly adherent and bleeds if scraped!
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 rounded-xl p-5 border border-blue-200 shadow-sm">
+                            <h4 class="font-black text-xl text-blue-900 mb-3"><i class="fa-solid fa-nose-drops mr-2 text-blue-500"></i> Nasal Diphtheria</h4>
+                            <p class="text-base text-slate-700">
+                                Commonly marked by <span class="reveal-text font-bold text-blue-800">one-sided (unilateral) nasal discharge</span>. 
+                            </p>
+                            <p class="text-base text-slate-700 mt-2">
+                                Leads to <span class="reveal-text font-bold text-red-600">excoriated nostrils</span> (raw, irritated, bleeding skin around the nose due to the toxic discharge).
+                            </p>
+                        </div>
+                        
+                        <div class="bg-rose-50 rounded-xl p-5 border border-rose-200 shadow-sm">
+                            <h4 class="font-black text-xl text-rose-900 mb-3"><i class="fa-solid fa-hand-dots mr-2 text-rose-500"></i> Cutaneous Diphtheria</h4>
+                            <p class="text-base text-slate-700">
+                                Non-respiratory diphtheria affecting the skin.
+                            </p>
+                            <p class="text-base text-slate-700 mt-2">
+                                Appears as localized <span class="reveal-text font-black text-rose-700 px-1 bg-white rounded shadow-sm">punched-out ulcers</span> with dirty gray borders.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="openQuiz('manifestations')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-diph-accent"></i> Take Active Recall Quiz</button>
+                </div>
+            </section>
+
+            <section id="prevention" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 flex items-center border-b-2 border-diph pb-3">
+                        <i class="fa-solid fa-shield-virus text-emerald-500 mr-4"></i> Prevention & Immunity
+                    </h2>
+
+                    <div class="grid lg:grid-cols-2 gap-8 mb-6">
+                        <!-- Susceptibility -->
+                        <div class="space-y-4">
+                            <h3 class="font-black text-xl text-slate-800 border-b pb-2">Susceptibility & Occurrence</h3>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong class="text-slate-700 block mb-1">Infants:</strong>
+                                <p class="text-sm">Born to immune mothers are relatively immune, but this passive immunity <span class="reveal-text font-bold text-red-600">disappears before the 6th month</span>.</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong class="text-slate-700 block mb-1">High-Risk Age Group:</strong>
+                                <p class="text-sm">Two-thirds of urban cases are in <span class="reveal-text font-bold text-red-600">children under 10 years of age</span>.</p>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <strong class="text-slate-700 block mb-1">Post-Infection:</strong>
+                                <p class="text-sm">Recovery is usually (but not always) followed by persistent immunity. Unrecognized mild infections can also confer immunity.</p>
+                            </div>
+                        </div>
+
+                        <!-- VPER Mnemonic & Immunization -->
+                        <div class="bg-emerald-50 rounded-xl p-5 border border-emerald-200 shadow-md flex flex-col">
+                            <h3 class="font-black text-2xl text-emerald-900 mb-4 text-center">Methods of Control (V.P.E.R.)</h3>
+                            <ul class="space-y-3 flex-1 text-emerald-900 font-medium">
+                                <li class="bg-white p-3 rounded shadow-sm border border-emerald-100 flex items-start">
+                                    <span class="text-2xl font-black text-emerald-600 mr-3 w-6 text-center">V</span> 
+                                    <div>
+                                        <span class="reveal-text font-bold">Vaccinate:</span> DPT toxoid starting at <span class="reveal-text font-bold text-red-600">6 weeks</span> (3 doses, 4-6 wk intervals).<br>
+                                        <span class="text-xs text-slate-500">Boosters at 1 year and 4-5 years of age.</span>
+                                    </div>
+                                </li>
+                                <li class="bg-white p-3 rounded shadow-sm border border-emerald-100 flex items-center">
+                                    <span class="text-2xl font-black text-emerald-600 mr-3 w-6 text-center">P</span> 
+                                    <span class="reveal-text font-bold">Pasteurize milk</span> (prevents milk-borne outbreaks).
+                                </li>
+                                <li class="bg-white p-3 rounded shadow-sm border border-emerald-100 flex items-center">
+                                    <span class="text-2xl font-black text-emerald-600 mr-3 w-6 text-center">E</span> 
+                                    <span class="reveal-text font-bold">Educate</span> parents on early signs and immunity.
+                                </li>
+                                <li class="bg-white p-3 rounded shadow-sm border border-emerald-100 flex items-center">
+                                    <span class="text-2xl font-black text-emerald-600 mr-3 w-6 text-center">R</span> 
+                                    <span class="reveal-text font-bold">Report</span> cases immediately to Health Officer.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-5 rounded-xl border-l-4 border-blue-500 shadow-sm">
+                        <h4 class="font-bold text-blue-900 mb-2">Public Health Nursing Responsibilities</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-sm text-slate-700 font-medium">
+                            <li>Maintain continuous preventive education in the community.</li>
+                            <li>Observe correct technique for taking <span class="reveal-text font-bold">nose and throat cultures</span>.</li>
+                            <li>Teach strict concurrent disinfection: <span class="reveal-text font-bold text-red-600">burning of nose/throat discharges</span> and uneaten food.</li>
+                            <li>Assist family in securing urgent hospital care upon appearance of suspicious symptoms.</li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openQuiz('prevention')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-diph-accent"></i> Take Active Recall Quiz</button>
+                </div>
+            </section>
+
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 flex items-center border-b-2 border-diph pb-3">
+                        <i class="fa-solid fa-user-nurse text-rose-500 mr-4"></i> Nursing Care & Complications
+                    </h2>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-rose-50 rounded-xl p-6 border border-rose-200 shadow-md">
+                            <h3 class="font-black text-2xl text-rose-900 mb-4 border-b border-rose-200 pb-2 text-center">The 4 A's of Nursing Care</h3>
+                            <ul class="space-y-4 text-rose-900 font-medium">
+                                <li class="flex items-center"><i class="fa-solid fa-lungs text-2xl text-rose-500 w-8 mr-3"></i> <div><span class="reveal-text font-bold text-xl">Airway</span> (Watch for suffocation)</div></li>
+                                <li class="flex items-center"><i class="fa-solid fa-syringe text-2xl text-rose-500 w-8 mr-3"></i> <div><span class="reveal-text font-bold text-xl">Antitoxin</span> (Give early to neutralize toxin)</div></li>
+                                <li class="flex items-center"><i class="fa-solid fa-pills text-2xl text-rose-500 w-8 mr-3"></i> <div><span class="reveal-text font-bold text-xl">Antibiotics</span> (Erythromycin/Penicillin)</div></li>
+                                <li class="flex items-center"><i class="fa-solid fa-clipboard-list text-2xl text-rose-500 w-8 mr-3"></i> <div><span class="reveal-text font-bold text-xl">Assessment</span> (Monitor complications)</div></li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 shadow-sm flex flex-col justify-center">
+                            <h4 class="font-black text-xl text-slate-800 mb-3"><i class="fa-solid fa-briefcase-medical text-slate-500 mr-2"></i> The Visiting Bag Technique</h4>
+                            <p class="text-base text-slate-700 leading-relaxed border-l-4 border-slate-400 pl-4 bg-white p-3 rounded shadow-sm">
+                                The visiting bag should be set up <span class="reveal-text font-black text-red-600 px-1 underline">OUTSIDE</span> the room of the patient or far from the bedside to prevent cross-contamination. A separate dedicated set (e.g., for temperature) must be placed on the bedside table.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-red-50 rounded-xl p-6 border-l-8 border-red-500 shadow-sm">
+                        <h3 class="font-black text-2xl text-red-900 mb-4"><i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Lethal Complications</h3>
+                        <div class="grid md:grid-cols-3 gap-4 text-sm text-red-900">
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-red-100">
+                                <strong class="text-lg block mb-1 text-red-700">1. Airway Obstruction</strong>
+                                The thick pseudomembrane can dislodge or block the airway. <span class="reveal-text font-bold">Prepare for emergency tracheostomy!</span>
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-red-100">
+                                <strong class="text-lg block mb-1 text-red-700">2. Myocarditis</strong>
+                                Diphtheria toxin causes severe heart muscle inflammation. Monitor closely for signs of <span class="reveal-text font-bold">heart failure and arrhythmias</span>.
+                            </div>
+                            <div class="bg-white p-4 rounded-lg shadow-sm border border-red-100">
+                                <strong class="text-lg block mb-1 text-red-700">3. Neuritis</strong>
+                                Toxin-induced nerve damage. Classically causes <span class="reveal-text font-bold">palatal/pharyngeal paralysis</span> (severe difficulty swallowing).
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm font-bold text-red-800 bg-red-200/50 p-2 rounded">
+                            *Board-Exam Pearl: Diphtheria antitoxin must be given EARLY because it only neutralizes circulating toxin. It cannot repair cells once the toxin has bound to the tissues!
+                        </p>
+                    </div>
+
+                    <button onclick="openQuiz('nursing')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-diph-accent"></i> Take Active Recall Quiz</button>
+                </div>
+            </section>
+
+            <section id="summary" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 flex items-center border-b-2 border-diph pb-3">
+                        <i class="fa-solid fa-bolt text-amber-500 mr-4"></i> Summary & Mnemonics
+                    </h2>
+                    
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm mb-8">
+                        <table class="w-full text-left text-sm md:text-base">
+                            <thead>
+                                <tr class="bg-slate-800 text-white">
+                                    <th class="p-3 font-bold w-1/3">To Remember</th>
+                                    <th class="p-3 font-bold text-diph-accent">Mnemonic / Clue</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-slate-800 bg-white font-medium">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">Causative Agent</td>
+                                    <td class="p-3"><span class="reveal-text font-black text-diph-dark tracking-wider">C. dip</span> (Corynebacterium diphtheriae). Shape: <span class="reveal-text font-bold">Club</span>.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                    <td class="p-3">Hallmark Sign</td>
+                                    <td class="p-3"><span class="reveal-text font-black text-slate-500 tracking-wider">Gray Pseudomembrane</span> (The Gray Ghost)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">Source of Infection</td>
+                                    <td class="p-3"><span class="reveal-text font-black tracking-wider text-diph-dark">Nose, Neck, Skin</span> (Nasal, pharynx, cutaneous)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                    <td class="p-3">Mode of Transmission</td>
+                                    <td class="p-3"><span class="reveal-text font-black text-amber-600 tracking-widest text-lg">MAD</span> (Milk, Articles/fomites, Direct contact)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">Incubation & Communicability</td>
+                                    <td class="p-3">Incubation: <span class="reveal-text font-bold text-red-600">2-5 days</span>. Communicability: <span class="reveal-text font-bold text-red-600">2 wks (4 max)</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 bg-slate-50/50">
+                                    <td class="p-3">Prevention Methods</td>
+                                    <td class="p-3"><span class="reveal-text font-black text-emerald-600 tracking-widest text-lg">VPER</span> (Vaccinate, Pasteurize, Educate, Report)</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3">Nursing Actions</td>
+                                    <td class="p-3"><span class="reveal-text font-black text-rose-600 tracking-widest text-lg">4 A's</span> (Airway, Antitoxin, Antibiotics, Assessment)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <button onclick="openQuiz('summary')" class="mt-4 w-full bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 transition-colors flex items-center justify-center text-lg"><i class="fa-solid fa-list-check mr-3 text-2xl text-diph-accent"></i> Take Active Recall Quiz</button>
+                </div>
+            </section>
+
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-trophy text-8xl text-amber-400 mb-6 drop-shadow-md"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final Comprehensive Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">You have completed the Diphtheria module! Test your mastery with this massive 50-item comprehensive board exam drill. You need 75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-diph-dark text-white font-black py-4 rounded-xl shadow-md hover:bg-diph transition-colors text-xl">Start 50-Item Final Exam</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[95vh] flex flex-col">
+             <div class="flex justify-between items-center border-b border-slate-200 pb-4 mb-4 shrink-0">
+                 <div>
+                     <h2 id="quiz-title" class="text-2xl md:text-3xl font-black text-diph-dark"></h2>
+                     <p class="text-slate-500 text-sm font-medium mt-1">Score <span class="font-bold text-diph">75%</span> to pass and unlock the next section.</p>
+                 </div>
+                 <button onclick="closeQuiz()" class="text-slate-400 hover:text-red-500 transition-colors focus:outline-none"><i class="fa-solid fa-xmark text-3xl"></i></button>
+             </div>
+             
+             <div id="quiz-questions-container" class="space-y-6 overflow-y-auto flex-1 pr-2"></div>
+             
+             <div class="shrink-0 pt-4 mt-2 border-t border-slate-200">
+                 <button id="quiz-submit-btn" onclick="submitQuiz()" class="w-full bg-diph text-white font-black py-4 rounded-xl hover:bg-diph-dark transition-colors shadow-lg text-lg">Submit Answers</button>
+                 <div id="quiz-result-container" class="hidden text-center py-4"></div>
+             </div>
+        </div>
+    </div>
+
+    <script>
+        // Progress tracker
+        let unlockedSections = ['home', 'etiology'];
+
+        // --- QUESTION BANK ---
+        const quizzes = {
+            'etiology': {
+                title: 'Etiology & Transmission Quiz',
+                next: 'manifestations',
+                questions: [
+                    { q: "What is the specific causative agent of diphtheria?", options: ["Mycobacterium tuberculosis", "Corynebacterium diphtheriae", "Bordetella pertussis", "Streptococcus pyogenes"], ans: 1 },
+                    { q: "Under a microscope, what is the classic shape of the diphtheria bacillus?", options: ["Spherical (Cocci)", "Spiral (Spirochete)", "Club-shaped", "Rod-shaped in chains"], ans: 2 },
+                    { q: "What is the typical incubation period for diphtheria?", options: ["2 to 5 days", "7 to 14 days", "10 to 21 days", "24 to 48 hours"], ans: 0 },
+                    { q: "In the mnemonic 'MAD' for diphtheria transmission, what does the 'M' stand for?", options: ["Mosquitoes", "Meat", "Milk (contaminated)", "Mucus"], ans: 2 },
+                    { q: "Which of the following is considered a primary source of diphtheria infection?", options: ["Feces and urine", "Blood and spinal fluid", "Nasal and nasopharyngeal secretions", "Semen and vaginal secretions"], ans: 2 },
+                    { q: "What is the maximum typical period of communicability for a patient with diphtheria?", options: ["Up to 1 week", "Up to 2 weeks", "Seldom more than 4 weeks", "6 months"], ans: 2 },
+                    { q: "At what age do infants born to immune mothers typically lose their passive immunity to diphtheria?", options: ["1 month", "3 months", "Before the 6th month", "After 1 year"], ans: 2 },
+                    { q: "Which age group comprises two-thirds of urban diphtheria cases?", options: ["Infants under 6 months", "Children under 10 years", "Teenagers", "Adults over 65"], ans: 1 },
+                    { q: "In the 'MAD' transmission mnemonic, what does 'A' refer to?", options: ["Animals", "Airborne droplet nuclei", "Articles soiled with discharges (fomites)", "Arthropod vectors"], ans: 2 },
+                    { q: "Can an asymptomatic carrier of Corynebacterium diphtheriae transmit the disease?", options: ["No, only actively coughing patients can transmit it.", "Yes, carriers can remain infectious for weeks.", "Only if they have a visible skin ulcer.", "No, the bacteria die immediately outside a host."], ans: 1 }
+                ]
+            },
+            'manifestations': {
+                title: 'Clinical Manifestations Quiz',
+                next: 'prevention',
+                questions: [
+                    { q: "What is the classic, pathognomonic hallmark sign of respiratory diphtheria?", options: ["A bright red, strawberry-like tongue", "A grayish pseudomembrane in the throat", "Honey-colored crusted lesions on the face", "Koplik spots on the buccal mucosa"], ans: 1 },
+                    { q: "If a nurse attempts to scrape off the grayish membrane in a diphtheria patient, what is likely to happen?", options: ["It wipes off easily revealing healthy pink tissue.", "It turns bright yellow.", "It adheres tightly and bleeds.", "It dissolves completely into pus."], ans: 2 },
+                    { q: "A patient presents with a one-sided (unilateral) nasal discharge and raw, excoriated skin around the nostrils. This is characteristic of:", options: ["Cutaneous diphtheria", "Laryngeal diphtheria", "Nasal diphtheria", "Streptococcal pharyngitis"], ans: 2 },
+                    { q: "How does cutaneous diphtheria typically present on the skin?", options: ["As a generalized, raised red rash", "As localized, punched-out ulcers with dirty gray borders", "As fluid-filled vesicles that follow a nerve root", "As a large, target-shaped bulls-eye lesion"], ans: 1 },
+                    { q: "Which anatomical structures are primarily affected by the pseudomembrane?", options: ["Alveoli and bronchioles", "Tonsils, pharynx, nose, and larynx", "Esophagus and stomach", "Sinuses and middle ear"], ans: 1 },
+                    { q: "Is diphtheria primarily an acute afebrile or acute febrile infection?", options: ["Acute afebrile (no fever)", "Acute febrile (fever present)", "Chronic afebrile", "It alternates every 48 hours"], ans: 1 },
+                    { q: "What life-threatening local complication is directly caused by the physical presence of the pseudomembrane?", options: ["Esophageal rupture", "Airway obstruction / Suffocation", "Severe hemorrhage", "Alveolar collapse"], ans: 1 },
+                    { q: "Why is the pseudomembrane considered extremely dangerous?", options: ["It produces massive amounts of acid.", "It can rapidly spread to block the trachea and larynx.", "It permanently stains the teeth.", "It causes instant paralysis of the jaw."], ans: 1 },
+                    { q: "Cutaneous diphtheria ulcers are often described as having:", options: ["Pearly, rolled borders", "Dirty gray borders", "Bright red, spreading borders", "Silvery, scaling borders"], ans: 1 },
+                    { q: "Which mnemonic helps recall the primary locations of the diphtheria pseudomembrane/source?", options: ["Eyes, Ears, Throat", "Nose, Neck, Skin", "Lungs, Liver, Larynx", "Brain, Blood, Bone"], ans: 1 }
+                ]
+            },
+            'prevention': {
+                title: 'Prevention & Immunity Quiz',
+                next: 'nursing',
+                questions: [
+                    { q: "At what age should the primary series of DPT (Diphtheria, Pertussis, Tetanus) immunization begin?", options: ["At birth", "6 weeks", "6 months", "1 year"], ans: 1 },
+                    { q: "What is the recommended interval between the doses in the primary DPT series?", options: ["1-2 weeks", "4-6 weeks", "3-4 months", "6-12 months"], ans: 1 },
+                    { q: "When is the first booster dose of DPT typically given?", options: ["6 months after the 3rd dose", "One year after the last dose of the primary series", "Before starting kindergarten", "In adolescence"], ans: 1 },
+                    { q: "In the 'VPER' mnemonic for diphtheria prevention, what does 'P' stand for?", options: ["Prophylactic antibiotics", "Protective isolation", "Pasteurization of milk", "Proper handwashing"], ans: 2 },
+                    { q: "What is a primary public health nursing responsibility to prevent milk-borne diphtheria outbreaks?", options: ["Encouraging boiling of all municipal water", "Advocating for the pasteurization of milk", "Isolating all cows", "Administering antibiotics to dairy farmers"], ans: 1 },
+                    { q: "In the 'VPER' mnemonic, what does 'R' stand for?", options: ["Resuscitate", "Rehydrate", "Report cases to the Health Officer", "Rehabilitate"], ans: 2 },
+                    { q: "Does recovery from an active diphtheria infection guarantee lifelong immunity?", options: ["Yes, 100% of the time", "Usually, but not necessarily (persistent immunity is common but not guaranteed)", "No, immunity never develops from the natural disease", "Only if the patient also received antitoxin"], ans: 1 },
+                    { q: "What public health nursing action should be taken regarding nose and throat discharges of a diphtheria patient?", options: ["Flush them down the toilet.", "Wash the tissues in hot water.", "Teach procedures of disposal by burning.", "Bury them deep underground."], ans: 2 },
+                    { q: "What must the public health nurse observe strict correct technique for when identifying a case?", options: ["Taking a blood culture", "Taking nose and throat cultures", "Performing a spinal tap", "Drawing arterial blood gases"], ans: 1 },
+                    { q: "Which age group should the public health nurse heavily target for continuous preventive education regarding DPT?", options: ["Elderly adults (65+)", "Teenagers", "Infants and pre-school age groups", "Pregnant women"], ans: 2 }
+                ]
+            },
+            'nursing': {
+                title: 'Nursing Care & Complications Quiz',
+                next: 'summary',
+                questions: [
+                    { q: "During a home visit for a diphtheria patient, where should the visiting bag be set up?", options: ["Directly on the patient's bed", "On a chair right next to the patient", "Outside the room of the patient or far from the bedside", "In the patient's bathroom"], ans: 2 },
+                    { q: "Which medication physically neutralizes the circulating diphtheria toxin in the blood?", options: ["Erythromycin", "Diphtheria Antitoxin", "Corticosteroids", "Ibuprofen"], ans: 1 },
+                    { q: "Why is it an absolute board-exam priority to give diphtheria antitoxin EARLY?", options: ["It kills the bacteria immediately.", "It prevents the pseudomembrane from ever forming.", "It only neutralizes circulating toxin; it cannot repair cells once the toxin binds to tissues.", "It acts as a vaccine for future infections."], ans: 2 },
+                    { q: "What is a major cardiac complication caused by the diphtheria toxin?", options: ["Endocarditis", "Myocarditis", "Pericarditis", "Aortic aneurysm"], ans: 1 },
+                    { q: "A patient with diphtheria develops palatal and pharyngeal paralysis, making swallowing difficult. This is a manifestation of which complication?", options: ["Neuritis", "Encephalitis", "Myocarditis", "Septicemia"], ans: 0 },
+                    { q: "Due to the risk of airway obstruction from the pseudomembrane, the nurse should ensure equipment is readily available for which emergency procedure?", options: ["Thoracentesis", "Chest tube insertion", "Tracheostomy", "Defibrillation"], ans: 2 },
+                    { q: "In the 4 A's of Nursing Care for Diphtheria, what does the first 'A' stand for?", options: ["Analgesics", "Airway", "Asepsis", "Ambulance"], ans: 1 },
+                    { q: "What role do antibiotics like erythromycin or penicillin play in diphtheria treatment?", options: ["They neutralize the toxin in the blood.", "They dissolve the pseudomembrane.", "They eradicate the bacteria to stop toxin production and prevent transmission.", "They repair nerve damage."], ans: 2 },
+                    { q: "A patient with diphtheria develops a rapid, irregular heartbeat and symptoms of heart failure. The nurse suspects:", options: ["Hypovolemic shock", "Myocarditis", "Pulmonary embolism", "Asthma attack"], ans: 1 },
+                    { q: "If a separate set of equipment (like a thermometer) is used for the patient, where should it be placed according to proper bag technique?", options: ["Inside the visiting bag", "On the bedside table or chair", "In the nurse's pocket", "It should be thrown away after one use"], ans: 1 }
+                ]
+            },
+            'summary': {
+                title: 'Summary & Mnemonics Quiz',
+                next: 'final_quiz_sec',
+                questions: [
+                    { q: "What does the mnemonic 'MAD' stand for regarding diphtheria transmission?", options: ["Milk, Articles, Direct contact", "Meat, Animals, Droplets", "Mosquitoes, Air, Dirt", "Mucus, Aerosol, Dust"], ans: 0 },
+                    { q: "What shape is 'Coryne' associated with in Corynebacterium diphtheriae?", options: ["Round", "Spiral", "Club", "Star"], ans: 2 },
+                    { q: "The 'VPER' mnemonic for prevention stands for Vaccinate, Pasteurize, Educate, and...", options: ["Resuscitate", "Rehydrate", "Report", "Rehabilitate"], ans: 2 },
+                    { q: "What are the 4 A's of Diphtheria Nursing Action?", options: ["Airway, Antitoxin, Antibiotics, Assessment", "Asepsis, Ambulation, Analgesics, Assurance", "Antivirals, Airway, Assessment, Alignment", "Admit, Assess, Analyze, Act"], ans: 0 },
+                    { q: "Which term is synonymous with the 'Gray Ghost' of diphtheria?", options: ["Koplik spots", "Erythema migrans", "Pseudomembrane", "Chancre"], ans: 2 },
+                    { q: "Which three locations represent the source mnemonic 'Nose, Neck, Skin'?", options: ["Nasal, Nasopharyngeal, Cutaneous", "Nostrils, Nape, Scalp", "Neurological, Neck nodes, Scabs", "None of the above"], ans: 0 },
+                    { q: "What is the maximum typical period of communicability?", options: ["1 week", "2 weeks", "4 weeks max", "8 weeks"], ans: 2 },
+                    { q: "Which bacteria causes Diphtheria?", options: ["Bordetella pertussis", "Clostridium tetani", "Corynebacterium diphtheriae", "Haemophilus influenzae"], ans: 2 },
+                    { q: "Diphtheria antitoxin is most effective when given...", options: ["After the membrane disappears", "Early, before toxin binds to tissues", "Intradermally", "As a prophylactic to healthy contacts"], ans: 1 },
+                    { q: "What specific nasal symptom is a red flag for nasal diphtheria?", options: ["Bilateral green mucus", "Unilateral discharge with excoriated nostrils", "Severe sneezing fits", "Loss of smell"], ans: 1 }
+                ]
+            }
+        };
+
+        // --- 50-ITEM FINAL EXAM ---
+        // Dynamically compile a 50-item exam by pulling heavily from the sections and slightly rewording or reinforcing key concepts to reach exactly 50 unique test points.
+        let finalQuestions = [];
+        
+        // Let's create a robust 50-question bank specifically tailored to the text provided.
+        const qBank50 = [
+            { q: "1. The causative agent of diphtheria is:", options: ["Clostridium tetani", "Bordetella pertussis", "Corynebacterium diphtheriae", "Mycobacterium leprae"], ans: 2 },
+            { q: "2. Under the microscope, the diphtheria bacillus typically appears:", options: ["Spherical", "Club-shaped", "Spiral", "Comma-shaped"], ans: 1 },
+            { q: "3. What is the classic, pathognomonic sign of respiratory diphtheria?", options: ["Koplik spots", "Strawberry tongue", "Grayish pseudomembrane", "Petechial rash on palate"], ans: 2 },
+            { q: "4. The pseudomembrane in diphtheria is most commonly found on the:", options: ["Buccal mucosa and gums", "Tonsils, pharynx, and larynx", "Epiglottis only", "Hard palate"], ans: 1 },
+            { q: "5. A key characteristic of nasal diphtheria is:", options: ["Bilateral watery discharge", "Unilateral discharge with excoriated nostrils", "Severe epistaxis (nosebleeds)", "Complete loss of smell"], ans: 1 },
+            { q: "6. Cutaneous diphtheria is characterized by:", options: ["Raised, itchy hives", "Localized punched-out ulcers", "Fluid-filled vesicles", "Silvery, scaling plaques"], ans: 1 },
+            { q: "7. Which of the following is NOT a primary source of diphtheria infection?", options: ["Nasal secretions", "Nasopharyngeal discharges", "Urine", "Skin lesions"], ans: 2 },
+            { q: "8. The mnemonic 'MAD' for diphtheria transmission stands for:", options: ["Mosquitoes, Air, Dust", "Milk, Articles, Direct contact", "Meat, Animals, Droplets", "Maternal, Airborne, Direct"], ans: 1 },
+            { q: "9. The typical incubation period for diphtheria is:", options: ["1 to 2 days", "2 to 5 days", "7 to 14 days", "14 to 21 days"], ans: 1 },
+            { q: "10. The period of communicability for diphtheria is usually about 2 weeks, and seldom more than:", options: ["3 weeks", "4 weeks", "6 weeks", "8 weeks"], ans: 1 },
+            { q: "11. Can a person be an infectious carrier of diphtheria without showing symptoms?", options: ["No", "Yes, carriers can remain infectious for weeks", "Only if they have skin ulcers", "Only for 24 hours"], ans: 1 },
+            { q: "12. Infants born to immune mothers usually retain passive immunity to diphtheria until:", options: ["2 months of age", "6 months of age", "1 year of age", "5 years of age"], ans: 1 },
+            { q: "13. Two-thirds or more of urban diphtheria cases occur in which age group?", options: ["Infants under 6 months", "Children under 10 years", "Teenagers", "Elderly over 65"], ans: 1 },
+            { q: "14. Does recovery from a clinical case of diphtheria guarantee lifelong persistent immunity?", options: ["Yes, always", "Usually, but not necessarily", "No, reinfection occurs in 90% of cases", "Only if antitoxin was NOT given"], ans: 1 },
+            { q: "15. The primary prevention for diphtheria is the DPT vaccine. At what age should the first dose be given?", options: ["At birth", "6 weeks", "6 months", "1 year"], ans: 1 },
+            { q: "16. The primary DPT series consists of 3 doses given at what interval?", options: ["1-2 weeks", "4-6 weeks", "2-3 months", "6 months"], ans: 1 },
+            { q: "17. When is the first booster dose of DPT recommended?", options: ["6 months after the 3rd dose", "One year after the last dose of the primary series", "At 4-5 years of age", "Before starting high school"], ans: 1 },
+            { q: "18. When is the second booster dose of DPT given?", options: ["2 years of age", "4th or 5th year of age", "10 years of age", "15 years of age"], ans: 1 },
+            { q: "19. To prevent milk-borne outbreaks of diphtheria, what public health measure is critical?", options: ["Culling infected cows", "Pasteurization of milk", "Adding antibiotics to milk", "Boiling all water given to cows"], ans: 1 },
+            { q: "20. The 'V' in the VPER mnemonic for diphtheria control stands for:", options: ["Ventilate", "Verify", "Vaccinate", "Vaporize"], ans: 2 },
+            { q: "21. The 'E' in the VPER mnemonic emphasizes:", options: ["Eradication", "Education of parents", "Emergency triage", "Evacuation"], ans: 1 },
+            { q: "22. The 'R' in the VPER mnemonic stands for:", options: ["Resuscitate", "Report the case to the Health Officer", "Rehabilitate", "Remove the membrane"], ans: 1 },
+            { q: "23. When taking a swab for diphtheria diagnosis, the public health nurse must use correct technique for:", options: ["Blood cultures", "Nose and throat cultures", "Sputum AFB smears", "Wound tissue biopsies"], ans: 1 },
+            { q: "24. How should nose and throat discharges from a diphtheria patient be disposed of?", options: ["Flushed down the toilet", "Washed with bleach", "Disposed by burning", "Buried in the yard"], ans: 2 },
+            { q: "25. The disposal of a diphtheria patient's uneaten food should be handled via:", options: ["Composting", "Feeding to pets", "Burning as concurrent disinfection", "Standard garbage collection"], ans: 2 },
+            { q: "26. What medication physically neutralizes the diphtheria toxin in the bloodstream?", options: ["Penicillin", "Erythromycin", "Diphtheria Antitoxin", "Corticosteroids"], ans: 2 },
+            { q: "27. Why must diphtheria antitoxin be given as early as possible?", options: ["It prevents the bacteria from multiplying", "It kills the bacillus directly", "It only neutralizes circulating toxin; it cannot reverse toxin bound to tissues", "It shrinks the pseudomembrane instantly"], ans: 2 },
+            { q: "28. What is the role of antibiotics (erythromycin/penicillin) in diphtheria treatment?", options: ["To neutralize the toxin", "To eradicate the bacteria and stop transmission", "To reduce fever", "To dissolve the pseudomembrane"], ans: 1 },
+            { q: "29. When visiting a diphtheria patient at home, where should the public health nurse set up the visiting bag?", options: ["On the patient's bed", "On the bedside table next to the patient", "Outside the room or far from the bedside", "In the kitchen"], ans: 2 },
+            { q: "30. If the nurse needs to take the patient's temperature, how should the equipment be managed?", options: ["Use the thermometer from the bag and return it immediately", "A separate set should be placed on the bedside table or chair", "Ask the family to buy their own thermometer", "Guess the temperature by touch"], ans: 1 },
+            { q: "31. The most immediate, life-threatening local complication of respiratory diphtheria is:", options: ["Alveolar collapse", "Airway obstruction from the pseudomembrane", "Esophageal rupture", "Massive hemorrhage"], ans: 1 },
+            { q: "32. Due to the risk of airway obstruction, the nurse should be prepared for which emergency procedure?", options: ["Chest tube insertion", "Tracheostomy", "Thoracentesis", "Pericardiocentesis"], ans: 1 },
+            { q: "33. Diphtheria toxin frequently damages the heart muscle. This complication is known as:", options: ["Endocarditis", "Myocarditis", "Pericarditis", "Valvular stenosis"], ans: 1 },
+            { q: "34. If a diphtheria patient develops myocarditis, the nurse must closely monitor for signs of:", options: ["Heart failure and arrhythmias", "Myocardial infarction", "Coronary artery disease", "Hypertensive crisis"], ans: 0 },
+            { q: "35. Diphtheria toxin can also cause nerve damage. This complication is termed:", options: ["Encephalitis", "Meningitis", "Neuritis", "Myelitis"], ans: 2 },
+            { q: "36. A classic manifestation of diphtheria neuritis is paralysis of the:", options: ["Legs (paraplegia)", "Arms", "Palate or pharynx (difficulty swallowing)", "Facial nerve (Bell's palsy)"], ans: 2 },
+            { q: "37. In the '4 A's' of nursing care for diphtheria, the first 'A' is:", options: ["Analgesics", "Asepsis", "Airway", "Ambulation"], ans: 2 },
+            { q: "38. The second 'A' in the '4 A's' stands for:", options: ["Antitoxin", "Antibiotics", "Antivirals", "Assessment"], ans: 0 },
+            { q: "39. The third 'A' in the '4 A's' refers to administering:", options: ["Analgesics", "Antitoxin", "Antibiotics", "Atropine"], ans: 2 },
+            { q: "40. The final 'A' in the '4 A's' emphasizes continuous:", options: ["Asepsis", "Assessment (for complications)", "Adjustment", "Aerosol therapy"], ans: 1 },
+            { q: "41. Corynebacterium diphtheriae is also commonly referred to as the:", options: ["Koch's bacillus", "Klebs-Loeffler bacillus", "Hansen's bacillus", "Friedlander's bacillus"], ans: 1 },
+            { q: "42. The term 'fomites' in diphtheria transmission refers to:", options: ["Infected milk", "Respiratory droplets", "Articles soiled with discharges", "Direct skin-to-skin contact"], ans: 2 },
+            { q: "43. If a patient presents with punched-out ulcers on their legs with dirty gray borders, they likely have:", options: ["Nasal diphtheria", "Laryngeal diphtheria", "Cutaneous diphtheria", "Pharyngeal diphtheria"], ans: 2 },
+            { q: "44. Unrecognized, mild infections of diphtheria in a population can lead to:", options: ["Immediate death", "Natural herd immunity without severe disease", "Permanent heart damage in 100% of cases", "Transformation into tuberculosis"], ans: 1 },
+            { q: "45. The 'P' in the DPT vaccine stands for:", options: ["Pneumonia", "Pertussis", "Polio", "Papillomavirus"], ans: 1 },
+            { q: "46. Which of the following is NOT an expected finding in nasal diphtheria?", options: ["Grayish membrane in the nasal cavity", "Unilateral discharge", "Excoriated nostrils", "Profuse, bilateral, watery sneezing (like allergies)"], ans: 3 },
+            { q: "47. The diphtheria pseudomembrane is primarily composed of:", options: ["Dead cells, fibrin, bacteria, and white blood cells", "Pure mucus", "Food particles trapped in the tonsils", "Fungal spores"], ans: 0 },
+            { q: "48. When taking a throat culture for suspected diphtheria, the nurse should swipe the swab:", options: ["Only on the tongue", "Beneath the edge of the pseudomembrane or directly on the lesion", "On the inside of the cheek", "On the hard palate only"], ans: 1 },
+            { q: "49. Why is comfort heavily emphasized in the nursing care of a diphtheria patient?", options: ["Because they must remain in a prone position", "To reduce physical exertion and strain on the heart (preventing myocarditis exacerbation)", "Because the antitoxin causes severe joint pain", "To keep them distracted from the smell of the membrane"], ans: 1 },
+            { q: "50. Which statement best summarizes the priority management of a severe diphtheria case?", options: ["Wait for culture results before giving any medication.", "Administer antitoxin immediately, secure the airway, give antibiotics, and monitor the heart.", "Apply topical steroid creams to the pseudomembrane.", "Vigorously scrape off the pseudomembrane to open the airway."], ans: 1 }
+        ];
+
+        quizzes['final_quiz'] = {
+            title: 'Final 50-Item Comprehensive Exam',
+            next: null,
+            questions: qBank50
+        };
+
+        let currentQuizSection = null;
+
+        function unlockFirstSection() {
+            showSection('etiology');
+        }
+
+        // Tab Navigation Logic
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') {
+                alert("Please pass the Active Recall Quiz at the bottom of the previous section to unlock this content.");
+                return;
+            }
+
+            document.querySelectorAll('.content-section').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('block');
+            });
+            
+            const target = document.getElementById(sectionId);
+            if(target) {
+                target.classList.remove('hidden');
+                target.classList.add('block');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-diph-light', 'text-diph-dark', 'border-r-4', 'border-diph-dark');
+                btn.classList.add('text-slate-600');
+            });
+
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-slate-600');
+                activeBtn.classList.add('bg-diph-light', 'text-diph-dark', 'border-r-4', 'border-diph-dark');
+            }
+
+            if(window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('sidebar').classList.remove('flex', 'absolute', 'h-full', 'z-50');
+            }
+            
+            document.querySelector('main').scrollTop = 0;
+        }
+
+        function updateSidebarUI() {
+            const sections = ['home', 'etiology', 'manifestations', 'prevention', 'nursing', 'summary', 'final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-' + sec);
+                if (!btn) return;
+                
+                const lockIcon = btn.querySelector('.fa-lock');
+                const mainIcon = btn.querySelector('.nav-icon');
+
+                if (unlockedSections.includes(sec) || sec === 'home') {
+                    btn.classList.remove('locked-section');
+                    if (lockIcon) lockIcon.classList.add('hidden');
+                    if (mainIcon) mainIcon.classList.remove('hidden');
+                } else {
+                    btn.classList.add('locked-section');
+                    if (lockIcon) lockIcon.classList.remove('hidden');
+                    if (mainIcon) mainIcon.classList.add('hidden');
+                }
+            });
+        }
+
+        function openQuiz(sectionId) {
+            currentQuizSection = sectionId;
+            const qData = quizzes[sectionId];
+            if(!qData) return;
+            
+            document.getElementById('quiz-title').innerText = qData.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            
+            qData.questions.forEach((q, index) => {
+                let html = `<div class="bg-slate-50 p-4 md:p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="font-bold text-slate-800 mb-3 text-base md:text-lg">${index + 1}. ${q.q}</p>
+                    <div class="space-y-2">`;
+                q.options.forEach((opt, oIndex) => {
+                    html += `<label class="flex items-start space-x-3 p-3 rounded-lg border border-slate-200 hover:border-diph hover:bg-diph-light/30 cursor-pointer transition-colors bg-white">
+                        <input type="radio" name="q${index}" value="${oIndex}" class="form-radio text-diph focus:ring-diph h-5 w-5 mt-0.5 shrink-0">
+                        <span class="text-slate-700 font-medium text-sm md:text-base">${opt}</span>
+                    </label>`;
+                });
+                html += `</div></div>`;
+                container.innerHTML += html;
+            });
+            
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+
+        function closeQuiz() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+
+        function submitQuiz() {
+            const qData = quizzes[currentQuizSection];
+            let score = 0;
+            
+            for(let i=0; i<qData.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if(selected && parseInt(selected.value) === qData.questions[i].ans) {
+                    score++;
+                }
+            }
+            
+            const percentage = (score / qData.questions.length) * 100;
+            const resultContainer = document.getElementById('quiz-result-container');
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            
+            submitBtn.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            // Highlight correct/incorrect answers
+            for(let i=0; i<qData.questions.length; i++) {
+                 const options = document.getElementsByName(`q${i}`);
+                 const correctAns = qData.questions[i].ans;
+                 options.forEach((opt, oIndex) => {
+                     const label = opt.closest('label');
+                     if (oIndex === correctAns) {
+                         label.classList.add('border-green-500', 'bg-green-50');
+                         label.classList.remove('border-slate-200', 'bg-white');
+                     } else if (opt.checked && oIndex !== correctAns) {
+                         label.classList.add('border-red-500', 'bg-red-50');
+                         label.classList.remove('border-slate-200', 'bg-white');
+                     }
+                     opt.disabled = true;
+                 });
+            }
+            
+            if(percentage >= 75) {
+                if (currentQuizSection === 'final_quiz') {
+                    resultContainer.innerHTML = `
+                        <div class="text-amber-500 mb-4 animate-bounce"><i class="fa-solid fa-trophy text-6xl drop-shadow-md"></i></div>
+                        <h3 class="text-3xl font-black text-slate-800">Congratulations!</h3>
+                        <p class="text-xl font-bold text-slate-600 mt-2">You scored ${score}/${qData.questions.length} (${percentage}%)</p>
+                        <p class="text-amber-700 mt-3 font-bold bg-amber-50 py-3 rounded-lg border border-amber-200">You have officially MASTERED Diphtheria!</p>
+                        <button onclick="closeQuiz()" class="mt-6 w-full bg-slate-800 text-white font-black py-4 rounded-xl hover:bg-slate-900 shadow-md text-lg transition-transform hover:scale-[1.02]">Close Exam</button>
+                    `;
+                    return;
+                }
+
+                if(qData.next && !unlockedSections.includes(qData.next)) {
+                    unlockedSections.push(qData.next);
+                    if (qData.next === 'summary' && !unlockedSections.includes('final_quiz_sec')) {
+                        unlockedSections.push('final_quiz_sec'); // Unlock final when summary unlocks
+                    }
+                    updateSidebarUI(); 
+                }
+                
+                let btnAction = `<button onclick="closeQuiz(); showSection('${qData.next}')" class="mt-6 w-full bg-emerald-600 text-white font-black py-4 rounded-xl hover:bg-emerald-700 shadow-md text-lg transition-transform hover:scale-[1.02]">Proceed to Next Section <i class="fa-solid fa-arrow-right ml-2"></i></button>`;
+                
+                resultContainer.innerHTML = `
+                    <div class="text-emerald-600 mb-4 animate-bounce"><i class="fa-solid fa-circle-check text-6xl drop-shadow-md"></i></div>
+                    <h3 class="text-3xl font-black text-slate-800">Passed!</h3>
+                    <p class="text-xl font-bold text-slate-600 mt-2">You scored ${score}/${qData.questions.length} (${percentage}%)</p>
+                    <p class="text-emerald-700 mt-3 font-medium bg-emerald-50 py-2 rounded-lg border border-emerald-200">Great job. You have unlocked the next section.</p>
+                    ${btnAction}
+                `;
+            } else {
+                resultContainer.innerHTML = `
+                    <div class="text-red-500 mb-4"><i class="fa-solid fa-circle-xmark text-6xl drop-shadow-md"></i></div>
+                    <h3 class="text-3xl font-black text-slate-800">Failed.</h3>
+                    <p class="text-xl font-bold text-slate-600 mt-2">You scored ${score}/${qData.questions.length} (${percentage}%)</p>
+                    <p class="text-red-700 mt-3 font-medium bg-red-50 py-2 rounded-lg border border-red-200">You need at least 75% to unlock the next section. Please review the material and try again.</p>
+                    <button onclick="openQuiz('${currentQuizSection}')" class="mt-6 w-full bg-slate-200 text-slate-800 font-black py-4 rounded-xl hover:bg-slate-300 shadow-md text-lg transition-colors"><i class="fa-solid fa-rotate-right mr-2"></i> Try Again</button>
+                `;
+            }
+            
+            // Scroll to bottom to see result
+            const modalContainer = document.querySelector('#quiz-modal > div');
+            modalContainer.scrollTo({ top: modalContainer.scrollHeight, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('flex', 'absolute', 'h-full', 'z-50');
+            } else {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('flex', 'absolute', 'h-full', 'z-50');
+            }
+        }
+
+        let recallModeActive = false;
+        
+        function toggleRecallMode() {
+            recallModeActive = !recallModeActive;
+            const toggle = document.getElementById('recall-toggle');
+            const knob = document.getElementById('recall-knob');
+            const revealTexts = document.querySelectorAll('.reveal-text');
+
+            if (recallModeActive) {
+                toggle.classList.remove('bg-slate-300');
+                toggle.classList.add('bg-diph-dark');
+                knob.classList.add('translate-x-6');
+                document.body.classList.add('recall-mode');
+                revealTexts.forEach(el => el.classList.remove('revealed'));
+            } else {
+                toggle.classList.add('bg-slate-300');
+                toggle.classList.remove('bg-diph-dark');
+                knob.classList.remove('translate-x-6');
+                document.body.classList.remove('recall-mode');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.reveal-text').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (recallModeActive) {
+                        this.classList.toggle('revealed');
+                    }
+                });
+            });
+            updateSidebarUI();
+        });
+    </script>
+</body>
+</html>
